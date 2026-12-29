@@ -7,7 +7,9 @@ Feito por **Nort0n**.
 
 ## Baixar e usar
 
-1. Baixe o `HubVisualizer.zip` em [Releases](https://github.com/Nortonsdev/hub-visualizer/releases/latest).
+### [⬇ Baixar o Hub Visualizer para Windows](https://github.com/Nortonsdev/hub-visualizer/releases/latest/download/HubVisualizer.zip)
+
+1. Baixe o zip no link acima. O programa pronto (`HubVisualizer.exe`) está dentro dele, não precisa instalar nem compilar.
 2. **Extraia o zip inteiro** em uma pasta. Não abra o programa de dentro do zip.
 3. Abra o `HubVisualizer.exe`.
 4. Clique em **Escolher Tibia.dat** e aponte para o cliente do seu servidor. O `Tibia.spr` precisa estar na mesma pasta.
