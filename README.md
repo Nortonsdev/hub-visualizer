@@ -19,10 +19,13 @@ Precisa de Windows 10 ou 11 de 64 bits. O WebView2, que mostra a interface, já 
 ## O que ele faz
 
 - Mostra outfits, itens, efeitos e mísseis animados.
+- Mostra a sprite grande e animada na lateral ao passar o mouse na lista, com botões para girar, pausar e baixar.
 - Busca por nome, id, faixa (`100-200`), lista (`1,5,9`) ou sprite (`spr:1234`).
 - Baixa em **PNG**, **JPEG** e **OBD** (Object Builder), um por vez ou vários de uma vez.
 - Lê os arquivos direto, sem converter e sem alterar nada. Costuma abrir em segundos.
 - Mostra o que entrou de novo quando o `.dat` muda.
+
+![Lista de outfits com a prévia na lateral](docs/lista.png)
 
 ![Tela de um outfit](docs/detalhe.png)
 

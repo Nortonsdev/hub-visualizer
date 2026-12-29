@@ -279,14 +279,14 @@ function listPage(k){const m=$('#main');m.classList.add('fill');const c=catOf(k)
   if(idx>=0)S.flash={k,key:ls.last,until:Date.now()+1800};
   G=vgrid(vg,L,W,H,render,{deco,onScroll:t=>{ls.scroll=t;}});
   if(restore){if(idx>=0)G.show(idx,ls.scroll);else if(ls.scroll)G.scrollTo(ls.scroll);}else ls.scroll=0;
-  $('#cnt').textContent=fmtN(L.length)+' resultado(s)';refresh();};
+  $('#cnt').textContent=fmtN(L.length)+' resultado(s)';if(L.length&&(!PV.fixa||PV.fixa[0]!==k))pvFixar(k,idx>=0?ls.last:L[0]);refresh();};
  const save=()=>{ls.q=$('#q').value;if(isP){ls.ft=$('#ft').value;ls.fv=$('#fv').value;ls.fs=$('#fs').value;}if($('#fn'))ls.fn=$('#fn').value;run(false);};
  m.querySelectorAll('.tools input,.tools select').forEach(e=>e.oninput=save);
  $('#qx').onclick=()=>{$('#q').value='';save();$('#q').focus();};
  vg.onclick=e=>{const d=e.target.closest('.cell');if(!d)return;const i=+d.dataset.i,x=L[i];if(x==null)return;
   if(e.target.closest('.op')){ls.last=x;return;}
-  if(e.shiftKey&&anchor>=0){e.preventDefault();const a=Math.min(anchor,i),b=Math.max(anchor,i);for(let j=a;j<=b;j++)sel.add(L[j]);refresh();return;}
-  if(e.target.closest('.ck')||e.ctrlKey||e.metaKey||e.shiftKey||sel.size>0){e.preventDefault();sel.has(x)?sel.delete(x):sel.add(x);anchor=i;refresh();return;}
+  if(e.shiftKey&&anchor>=0){e.preventDefault();const a=Math.min(anchor,i),b=Math.max(anchor,i);for(let j=a;j<=b;j++)sel.add(L[j]);pvFixar(k,x);refresh();return;}
+  if(e.target.closest('.ck')||e.ctrlKey||e.metaKey||e.shiftKey||sel.size>0){e.preventDefault();sel.has(x)?sel.delete(x):sel.add(x);anchor=i;pvFixar(k,x);refresh();return;}
   ls.last=x;};
  vg.oncontextmenu=e=>{const d=e.target.closest('.cell');if(!d)return;const i=+d.dataset.i,x=L[i];if(x==null)return;const on=sel.has(x);
   const one=(f,mo)=>()=>exportKeys(k,[x],f,mo);
@@ -369,10 +369,32 @@ async function searchPage(q){const m=$('#main');const p=parseQ(q);const MX=120;
  if(!tot)o+=`<div class="panel empty">Nenhum resultado${p.t==='nome'?'. Só dá para buscar por nome o que já tem nome; dê nomes na tela de cada objeto ou importe um arquivo em Clientes':''}.</div>`;
  if(p.t==='spr')o=`<div class="sub">Objetos que usam a sprite ${p.v} do Tibia.spr.</div>`+o;
  $('#sr').innerHTML=o;$('#sr').querySelectorAll('a[data-q]').forEach(a=>a.onclick=()=>{const ls=lsOf(a.dataset.k);ls.q=a.dataset.q;ls.scroll=0;ls.last=null;});fillMinis($('#sr'));}
+// ---------- prévia na lateral ----------
+// mostra a sprite sob o mouse, animada; ao sair da lista volta para a última marcada ou aberta (fixa)
+const PV={k:null,id:null,cat:null,obj:null,fixa:null,st:{play:true},t:null,h:null};
+function pvAlvo(k,id){return k==='pokemon'?(S.poke[id]?pokeVis(S.poke[id]):null):[k,id];}
+function pvFixar(k,id){PV.fixa=[k,id];pvMostrar(k,id);}
+function pvMostrar(k,id){const a=pvAlvo(k,id);if(!a||!mt(a[0],a[1]))return;if(PV.k===k&&PV.id===id)return;
+ const [cat,obj]=a,m=mt(cat,obj),d=defPat(cat,m),fr=m[6],box=$('#prev');Object.assign(PV,{k,id,cat,obj});clearInterval(PV.t);
+ const st=PV.st={play:PV.st.play,x:d.x,y:d.y,z:0,l:0,f:0};
+ if(!box.firstChild){box.innerHTML='<a class="pvs" title="Abrir"><canvas width="204" height="204"></canvas></a><div class="pvn"><b></b><small></small></div><div class="pvb"><button data-a="dir" title="Girar"></button><button data-a="play"></button><button data-a="quadro" title="Próximo quadro">⏭</button></div><div class="pvd"><span>Baixar</span><button data-f="png">PNG</button><button data-f="obd">OBD</button><button data-f="jpeg">JPEG</button></div>';
+  box.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f){baixar(PV.cat,PV.obj,b.dataset.f);return;}const s=PV.st,q=mt(PV.cat,PV.obj);
+   if(b.dataset.a==='dir'){s.x=(s.x+1)%q[3];if(s.x===0)s.y=(s.y+1)%q[4];}else if(b.dataset.a==='play')s.play=!s.play;else{s.play=false;s.f=(s.f+1)%q[6];}pvBotoes();PV.draw&&PV.draw();};}
+ box.querySelector('.pvs').href='#/'+k+'/'+id;box.querySelector('b').textContent=k===cat?cap(objName(cat,obj))||catOf(cat).u+' #'+obj:keyTitle(k,id);
+ box.querySelector('small').textContent=catOf(cat).u+' #'+obj+' · '+m[0]+'×'+m[1]+' px'+(fr>1?' · '+fr+' quadros':'');pvBotoes();pvVisivel();
+ const cv=box.querySelector('canvas');PV.draw=null;
+ img(sheetUrl(cat,obj)).then(im=>{if(PV.k!==k||PV.id!==id)return;if(!im){cv.getContext('2d').clearRect(0,0,204,204);return;}PV.draw=()=>drawFrame(cv,im,cat,obj,PV.st);PV.draw();
+  if(fr>1)PV.t=setInterval(()=>{if(PV.st.play&&!document.hidden&&!$('#prev').hidden){PV.st.f=(PV.st.f+1)%fr;PV.draw();}},Math.max(50,m[7]||150));});}
+function pvBotoes(){const q=mt(PV.cat,PV.obj),b=a=>$('#prev').querySelector('[data-a="'+a+'"]');b('dir').textContent=PV.cat==='outfits'?'⟲ Direção':'⟲ Padrão';b('dir').disabled=q[3]*q[4]<2;
+ b('play').textContent=PV.st.play&&q[6]>1?'⏸ Pausar':'▶ Animar';b('play').disabled=b('quadro').disabled=q[6]<2;}
+// na tela do próprio objeto a sprite já está grande: a prévia some
+function pvVisivel(){const p=location.hash.slice(2).split('/');$('#prev').hidden=PV.k==null||(p.length>1&&p[0]!=='busca');}
+$('#main').addEventListener('mouseover',e=>{const a=e.target.closest('a[href]'),m=a&&/^#\/(\w+)\/(\d+)$/.exec(a.getAttribute('href'));clearTimeout(PV.h);if(!m||!catOf(m[1]))return;PV.h=setTimeout(()=>pvMostrar(m[1],+m[2]),70);});
+$('#main').addEventListener('mouseleave',()=>{clearTimeout(PV.h);if(PV.fixa)pvMostrar(...PV.fixa);});
 function route(){stopAnims();S.kb=null;if(ctxEl)ctxEl.style.display='none';
  const hash=location.hash||'#/';const h=decodeURIComponent(hash.slice(2));const parts=h.split('/');const k=parts[0];const id=parts.slice(1).join('/')||null;const m=$('#main');
  const isCat=!!catOf(k);const isDetail=isCat&&id!=null;if(!isDetail&&k!=='sheet')S.origin=hash;
- renderNav(isCat?k:'');m.classList.remove('fill');const saved=S.mainScroll[hash];m.scrollTop=0;
+ renderNav(isCat?k:'');if(isDetail){const v=pvAlvo(k,+id);if(v&&mt(v[0],v[1]))PV.fixa=[k,+id],pvMostrar(k,+id);}pvVisivel();m.classList.remove('fill');const saved=S.mainScroll[hash];m.scrollTop=0;
  if(k==='clientes')clientes();else if(!S.ok)clientes();else if(!k)home();else if(k==='busca')searchPage(id||'');else if(k==='sheet')sheetPage(parts[1],+parts[2]);else if(!isCat)home();else if(id==null)listPage(k);
  else if(k==='pokemon')pokeDetail(+id);else objDetail(k,+id);
  if(!isDetail&&saved)m.scrollTop=saved;}
