@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Hub Visualizer - feito por Nort0n -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net462</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+    <LangVersion>7.3</LangVersion>
+    <RootNamespace>HubVisualizer</RootNamespace>
+    <AssemblyName>HubVisualizer</AssemblyName>
+    <ApplicationIcon>src\icone.ico</ApplicationIcon>
+    <ApplicationManifest>src\app.manifest</ApplicationManifest>
+    <Version>1.0.0</Version>
+    <Product>Hub Visualizer</Product>
+    <Title>Hub Visualizer</Title>
+    <Description>Visualizador de Tibia.dat e Tibia.spr, feito por Nort0n</Description>
+    <Company>Nort0n</Company>
+    <Authors>Nort0n</Authors>
+    <Copyright>Copyright (c) 2026 Nort0n - uso não comercial</Copyright>
+    <DebugType>none</DebugType>
+    <Deterministic>true</Deterministic>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <SatelliteResourceLanguages>pt-BR</SatelliteResourceLanguages>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src\**\*.cs" />
+    <Content Include="app\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="exemplo\Tibia.*;exemplo\nomes.txt;LICENSE;CREDITOS.md" CopyToOutputDirectory="PreserveNewest" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Web.Extensions" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4314.35" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+  <!-- a parte WPF do WebView2 nao e usada -->
+  <Target Name="SemWpf" AfterTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <ReferenceCopyLocalPaths Remove="@(ReferenceCopyLocalPaths)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Wpf'" />
+    </ItemGroup>
+  </Target>
+</Project>
