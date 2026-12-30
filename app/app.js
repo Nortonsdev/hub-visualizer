@@ -349,7 +349,9 @@ function pokeDetail(i){const p=S.poke[i];const m=$('#main');if(!p){m.innerHTML='
   ${itens?`<h2>Itens com “${esc(cap(p._sp))}” no nome</h2><div class="minis">${itens}</div>`:''}
   ${formas.length?`<h2>Outras formas (${formas.length})</h2><div class="minis">${formas.map(x=>miniPoke(x.i)).join('')}</div>`:''}</div></div></div>`;
  tn.wire();$('#spr').appendChild(spriteBox(v[0],v[1],220));$('#expw').appendChild(exportPanel(v[0],v[1]));fillMinis(m);}
-function sheetPage(k,id){$('#main').innerHTML=`<div class="navrow"><a class="back" onclick="history.back()" title="Voltar (Esc)">‹ Voltar</a></div><h1>Sheet ${esc(catOf(k)?catOf(k).u:k)} #${id}</h1><div class="sub">Colunas = quadros; linhas = padrões Z, Y, X e camadas · células de ${S.meta.tile}px por sprite.</div><div class="sprite" style="padding:20px;overflow:auto"><img src="${sheetUrl(k,id)}" style="image-rendering:pixelated;zoom:2"></div>`;
+function sheetPage(k,id){$('#main').innerHTML=`<div class="navrow"><a class="back" onclick="history.back()" title="Voltar (Esc)">‹ Voltar</a></div><h1>Sheet ${esc(catOf(k)?catOf(k).u:k)} #${id}</h1><div class="sub">Formato do Object Builder: colunas = direções (cima, direita, baixo, esquerda); linhas = quadros · células de ${S.meta.tile}px por sprite.</div><div class="sprite" style="padding:20px;overflow:auto"><canvas id="shc" style="image-rendering:pixelated;zoom:2"></canvas></div>`;
+ img(sheetUrl(k,id)).then(im=>{const cv=$('#shc'),m=mt(k,id);if(!im||!cv||!m)return;const w=m[0],h=m[1],c=Math.max(1,m[2]*m[3]*Math.max(1,m[5])),ln=c*m[4],q=Math.max(1,m[6]);cv.width=w*c;cv.height=h*m[4]*q;const g=cv.getContext('2d');
+  for(let f=0;f<q;f++)for(let l=0;l<ln;l++){const n=f*ln+l;g.drawImage(im,f*w,l*h,w,h,n%c*w,Math.floor(n/c)*h,w,h);}});
  S.kb=e=>{if(!inField(e)&&(e.key==='Escape'||e.key==='Backspace')){e.preventDefault();history.back();}};}
 async function searchPage(q){const m=$('#main');const p=parseQ(q);const MX=120;
  m.innerHTML=`<h1>Busca: “${esc(q)}”</h1><div id="sr"><div class="sub">Buscando…</div></div>`;

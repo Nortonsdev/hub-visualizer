@@ -39,6 +39,21 @@ namespace HubVisualizer {
       return Color.FromArgb(32, 32, 32); // escuro neutro (padrao)
     }
 
+    // [sheet] formato do Object Builder: cada COLUNA e uma direcao (cima, direita, baixo, esquerda) e cada LINHA um quadro.
+    // Internamente a imagem e guardada ao contrario (linha = direcao, coluna = quadro); aqui so muda a ordem das celulas.
+    static Bitmap SheetObjectBuilder(Bitmap src, int cw, int ch, int linhas, int quadros, int colunas) {
+      int total = linhas * quadros; var dst = new Bitmap(cw * colunas, ch * ((total + colunas - 1) / colunas), PixelFormat.Format32bppArgb);
+      using (var g = Graphics.FromImage(dst)) {
+        g.Clear(Color.Transparent); g.CompositingMode = CompositingMode.SourceCopy;
+        g.InterpolationMode = InterpolationMode.NearestNeighbor; g.PixelOffsetMode = PixelOffsetMode.Half;
+        for (int f = 0; f < quadros; f++) for (int l = 0; l < linhas; l++) {
+          int n = f * linhas + l;
+          g.DrawImage(src, new Rectangle(n % colunas * cw, n / colunas * ch, cw, ch), new Rectangle(f * cw, l * ch, cw, ch), GraphicsUnit.Pixel);
+        }
+      }
+      return dst;
+    }
+
     // ---------- exportacao ----------
     public void Exportar(string cat, int id, string fmt, string destino, string modo, int escala, string fundo) {
       if (Array.IndexOf(Cats, cat) < 0) throw new Exception("Categoria invalida: " + cat);
@@ -51,7 +66,8 @@ namespace HubVisualizer {
         if (File.Exists(destino)) File.Delete(destino);
         File.Move(tmpo, destino); return;
       }
-      using (var src = ParaBitmap(rgba, tw, th)) {
+      using (var bruto = ParaBitmap(rgba, tw, th))
+      using (var src = modo == "sheet" ? SheetObjectBuilder(bruto, ob.W * cli.Tile, ob.H * cli.Tile, ob.Linhas, ob.Quadros, Math.Max(1, ob.PX * Math.Max(1, ob.PZ) * ob.Camadas)) : bruto) {
         Rectangle r;
         if (modo == "sheet") r = new Rectangle(0, 0, src.Width, src.Height);
         else {
